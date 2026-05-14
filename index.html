@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventario - Personajes de Rick y Morty</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0b2b26 0%, #0a1a1f 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            color: #e6f7ff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #97e67e, #5dd0ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .sub {
+            color: #9bc4c9;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        /* Botón estilo portal */
+        .portal-btn {
+            background: #1f4b3e;
+            border: none;
+            padding: 1rem 2.5rem;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #c6ffb7;
+            border-radius: 60px;
+            cursor: pointer;
+            margin: 1rem 0 2rem 0;
+            transition: all 0.2s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .portal-btn:hover {
+            background: #2e6b58;
+            transform: translateY(-3px);
+            box-shadow: 0 14px 28px rgba(0,0,0,0.5);
+            color: white;
+        }
+
+        .portal-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Grid de tarjetas */
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1rem;
+        }
+
+        /* Tarjeta personaje */
+        .card {
+            background: linear-gradient(145deg, #1e3a2f, #152e24);
+            border-radius: 1.5rem;
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid #367a64;
+            box-shadow: 0 10px 20px -5px rgba(0,0,0,0.4);
+            backdrop-filter: blur(2px);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: #7be0b0;
+            box-shadow: 0 20px 28px -10px black;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            background: #10261f;
+            border-bottom: 2px solid #2e6b58;
+        }
+
+        .card-content {
+            padding: 1.2rem;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+            color: #b8f2d6;
+        }
+
+        .species-badge {
+            background: #0d3429;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #96e6c6;
+            margin-bottom: 12px;
+        }
+
+        .detail-row {
+            font-size: 0.85rem;
+            margin: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .status {
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: #1f2c22;
+        }
+
+        .status.Alive { color: #8affb2; background: #1b442e; }
+        .status.Dead { color: #ff9e8f; background: #4a201b; }
+        .status.unknown { color: #dddd99; background: #3a3a2a; }
+
+        hr {
+            margin: 12px 0;
+            border-color: #2b5a4a;
+        }
+
+        .loader {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #256454;
+            border-top: 4px solid #a0ffcf;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-msg {
+            background: #3c1e1a;
+            border-left: 6px solid #ff8866;
+            padding: 1rem;
+            border-radius: 1rem;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .footer {
+            margin-top: 2.5rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #629e8a;
+            border-top: 1px solid #2b5a4a;
+            padding-top: 1.5rem;
+        }
+
+        button {
+            background: none;
+            border: none;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 1rem;
+            }
+            .inventory-grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🪐 INVENTARIO MULTIVERSAL 🛸</h1>
+        <div class="sub">Personajes que viajan entre dimensiones — Rick y Morty API</div>
+        <button id="loadBtn" class="portal-btn">
+            🌌 ABRIR PORTAL 🌌
+        </button>
+        <p style="font-size: 0.8rem; opacity: 0.8;">✨ Haz clic para extraer datos de la API y mostrar el inventario ✨</p>
+    </div>
+
+    <!-- Grid donde se mostrarán los personajes -->
+    <div id="charactersGrid" class="inventory-grid">
+        <div class="loader">
+            <div class="spinner"></div>
+            <span>🔮 Haz clic en "ABRIR PORTAL" para cargar personajes 🔮</span>
+        </div>
+    </div>
+    <div class="footer">
+        🧪 API oficial de Rick and Morty | Personajes, especies y estados interdimensionales
+    </div>
+</div>
+
+<script>
+    // ----- OBTENER DATOS DESDE LA API DE RICK AND MORTY -----
+    const loadButton = document.getElementById('loadBtn');
+    const gridContainer = document.getElementById('charactersGrid');
+
+    // Función para obtener personajes (primeras 2 páginas = 40 personajes, inventario completo)
+    async function fetchCharacters() {
+        try {
+            // Obtenemos página 1 y página 2 para tener un buen inventario de 40 personajes
+            const [page1, page2] = await Promise.all([
+                fetch('https://rickandmortyapi.com/api/character?page=1').then(res => res.json()),
+                fetch('https://rickandmortyapi.com/api/character?page=2').then(res => res.json())
+            ]);
+
+            let allResults = [];
+            if (page1.results) allResults.push(...page1.results);
+            if (page2.results) allResults.push(...page2.results);
+            
+            if (allResults.length === 0) throw new Error('No se encontraron personajes');
+            
+            // Mapeamos los datos que necesitamos para mostrar en inventario
+            return allResults.map(character => ({
+                id: character.id,
+                nombre: character.name,
+                imagen: character.image,
+                especie: character.species,
+                estado: character.status,
+                genero: character.gender,
+                origen: character.origin?.name || 'Desconocido',
+                ubicacion: character.location?.name || 'Desconocida',
+                tipo: character.type || '—'
+            }));
+        } catch (error) {
+            console.error('Error fetching API:', error);
+            throw new Error(`Error al conectar con la API: ${error.message}`);
+        }
+    }
+
+    // Función para mostrar el estado de carga
+    function showLoading() {
+        gridContainer.innerHTML = `
+            <div class="loader">
+                <div class="spinner"></div>
+                <span>🌀 Abriendo portal interdimensional... Cargando personajes 🌀</span>
+            </div>
+        `;
+    }
+
+    // Función para mostrar error
+    function showError(errorMsg) {
+        gridContainer.innerHTML = `
+            <div class="error-msg">
+                ⚠️ Error: ${escapeHtml(errorMsg)}<br>
+                <span style="font-size:0.8rem;">Intenta nuevamente o verifica tu conexión a internet.</span>
+            </div>
+        `;
+    }
+
+    // Mini sanitizador básico
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Determinar clase CSS para estado (vivo/muerto/desconocido)
+    function getStatusClass(status) {
+        if (!status) return 'unknown';
+        const st = status.toLowerCase();
+        if (st === 'alive') return 'Alive';
+        if (st === 'dead') return 'Dead';
+        return 'unknown';
+    }
+
+    // Renderizar las tarjetas de inventario
+    function renderInventory(characters) {
+        if (!characters || characters.length === 0) {
+            gridContainer.innerHTML = `<div class="error-msg">📭 No se encontraron personajes en el inventario.</div>`;
+            return;
+        }
+
+        const cardsHtml = characters.map(char => {
+            const statusClass = getStatusClass(char.estado);
+            const estadoTexto = char.estado ? char.estado.charAt(0).toUpperCase() + char.estado.slice(1).toLowerCase() : 'Desconocido';
+            
+            return `
+                <div class="card">
+                    <img class="card-img" src="${char.imagen || 'https://via.placeholder.com/300x240?text=Sin+imagen'}" 
+                         alt="${escapeHtml(char.nombre)}" 
+                         loading="lazy"
+                         onerror="this.src='https://rickandmortyapi.com/api/character/avatar/placeholder.jpeg'; this.onerror=null;">
+                    <div class="card-content">
+                        <div class="card-title">${escapeHtml(char.nombre)}</div>
+                        <div class="species-badge">
+                            🧬 ${escapeHtml(char.especie)} ${char.tipo !== '—' ? ` (${escapeHtml(char.tipo)})` : ''}
+                        </div>
+                        <div class="detail-row">
+                            <span>🎭 Género: ${escapeHtml(char.genero)}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="status ${statusClass}">💀 Estado: ${estadoTexto}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span>🌍 Origen: ${escapeHtml(char.origen)}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span>📍 Ubicación actual: ${escapeHtml(char.ubicacion)}</span>
+                        </div>
+                        <hr>
+                        <div class="detail-row" style="font-size: 0.7rem; opacity: 0.8;">
+                            🚀 Viajero interdimensional | ID: ${char.id}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // Actualizamos el grid con las tarjetas
+        gridContainer.innerHTML = cardsHtml;
+    }
+
+    // Función principal que dispara la carga de la API y actualiza el inventario
+    async function loadInventory() {
+        showLoading();
+        try {
+            const personajes = await fetchCharacters();
+            renderInventory(personajes);
+        } catch (err) {
+            showError(err.message);
+        }
+    }
+
+    // Evento click del botón: al hacer click carga la API
+    loadButton.addEventListener('click', (e) => {
+        e.preventDefault();
+        loadInventory();
+    });
+
+    // Opcional: mostrar un mensaje inicial explicativo sin hacer la llamada automática,
+    // el usuario debe hacer clic. Perfecto para la consigna: "cuando se clickee el link de github"
+    // En este caso simulamos el botón como ese "link" estilizado.
+    // Adicionalmente si se desea cargar datos de ejemplo sin apretar, pero la instrucción es que sea con click.
+    // Todo listo. También podemos garantizar que el render inicial no tenga datos falsos,
+    // sólo el loader bonito que invita a hacer click.
+</script>
+</body>
+</html>
